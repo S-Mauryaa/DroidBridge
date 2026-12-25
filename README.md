@@ -14,6 +14,14 @@
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
 </p>
 
+<p align="center">
+  <a href="https://raw.githubusercontent.com/S-Mauryaa/DroidBridge/main/downloads/DroidBridge-1.0.0.dmg">
+    <strong>Download DroidBridge 1.0.0 for Apple Silicon Macs</strong>
+  </a>
+</p>
+
+> **Apple Silicon build:** The current DMG is ARM64-only. It is intended for Macs with Apple silicon and has not been notarized. Intel Macs need a separate/universal build.
+
 ## What DroidBridge does
 
 DroidBridge is a native SwiftUI Mac application for browsing and transferring files between macOS and Android using Android Debug Bridge (ADB).
@@ -29,19 +37,26 @@ DroidBridge is a native SwiftUI Mac application for browsing and transferring fi
 
 ## Download and install on macOS
 
-### Recommended: download a release
+### Direct download
 
-1. Open the repository's **Releases** page:
-   - <https://github.com/YOUR-GITHUB-USERNAME/DroidBridge/releases>
-2. Open the latest release.
-3. Under **Assets**, download the DMG for your Mac.
-4. Open the downloaded `.dmg`.
-5. Drag **DroidBridge.app** into the **Applications** folder shown in the DMG.
-6. Open **Applications** in Finder, then double-click **DroidBridge**.
+- [Download DroidBridge-1.0.0.dmg](https://raw.githubusercontent.com/S-Mauryaa/DroidBridge/main/downloads/DroidBridge-1.0.0.dmg)
 
-`YOUR-GITHUB-USERNAME` is a placeholder. Replace it with the GitHub account or organization that owns the repository. If it has not been replaced in this README, use the repository page and click **Releases** from the sidebar.
+GitHub raw/download behavior depends on browser settings: it may begin the download or display the file URL. If the browser does not download it, use **Save Link As** or open the link and choose Download.
 
-If no Releases page or Assets appear yet, the maintainer still needs to publish the DMG. A GitHub repository's **Code → Download ZIP** option downloads source code, not a prebuilt macOS application.
+This repository-hosted link works once the DMG is committed to `main`; it does not require a GitHub Release. If **Releases** is not visible:
+
+- Confirm the repository has been pushed and is public.
+- Open `https://github.com/S-Mauryaa/DroidBridge/releases`.
+- GitHub may not show a Releases tab until at least one release has been published.
+- A repository with no releases can still distribute a checked-in DMG through a direct/raw link.
+
+Install:
+
+1. Download the DMG.
+2. Open the downloaded `.dmg`.
+3. Drag **DroidBridge.app** into the **Applications** folder shown in the DMG.
+4. Open **Applications** in Finder, then double-click **DroidBridge**.
+5. If macOS blocks the ad‑hoc signed app, follow the Gatekeeper instructions below.
 
 ### Architecture and macOS compatibility
 
@@ -310,7 +325,7 @@ brew install --cask android-platform-tools
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR-GITHUB-USERNAME/DroidBridge.git
+git clone https://github.com/S-Mauryaa/DroidBridge.git
 cd DroidBridge
 ```
 
@@ -346,9 +361,9 @@ The script also:
 - ad‑hoc signs the app and bundle;
 - creates a drag-to-Applications DMG.
 
-The resulting app/DMG are developer builds. `dist/` is ignored by Git and should normally be uploaded to GitHub Releases rather than committed to the source repository.
+The resulting app/DMG are developer builds. `dist/` is ignored by Git; the repository-hosted download copy is kept separately under `downloads/`.
 
-## Publish source and releases on GitHub
+## Publish source and the direct DMG on GitHub
 
 ### Push source with Git
 
@@ -356,7 +371,7 @@ Create an empty public repository on GitHub, then from this repository:
 
 ```bash
 cd DroidBridge
-git remote add origin https://github.com/YOUR-GITHUB-USERNAME/DroidBridge.git
+git remote add origin https://github.com/S-Mauryaa/DroidBridge.git
 git branch -M main
 git push -u origin main
 ```
@@ -364,11 +379,11 @@ git push -u origin main
 If `origin` already exists:
 
 ```bash
-git remote set-url origin https://github.com/YOUR-GITHUB-USERNAME/DroidBridge.git
+git remote set-url origin https://github.com/S-Mauryaa/DroidBridge.git
 git push -u origin main
 ```
 
-### Publish the DMG
+### Update the repository-hosted DMG
 
 Build and checksum the DMG:
 
@@ -377,16 +392,18 @@ Build and checksum the DMG:
 shasum -a 256 dist/DroidBridge-1.0.0.dmg
 ```
 
-On GitHub:
+Copy the tested DMG to the direct-download directory and commit/push it:
 
-1. Open **Releases**.
-2. Choose **Draft a new release**.
-3. Create tag `v1.0.0` (or the next version).
-4. Set the title, for example **DroidBridge v1.0.0**.
-5. Upload `dist/DroidBridge-1.0.0.dmg`.
-6. Include the architecture and signing/notarization status.
-7. Include the SHA-256 checksum.
-8. Publish or save the release.
+```bash
+cp dist/DroidBridge-1.0.0.dmg downloads/DroidBridge-1.0.0.dmg
+git add README.md downloads/DroidBridge-1.0.0.dmg
+git commit -m "Update DroidBridge 1.0.0 download"
+git push
+```
+
+The README direct link points to `downloads/DroidBridge-1.0.0.dmg` on `main`.
+
+GitHub Releases are also useful but optional. To publish a release, open `https://github.com/S-Mauryaa/DroidBridge/releases`, choose **Draft a new release**, create a tag such as `v1.0.0`, upload the DMG as a release asset, and publish it. If Releases is not visible for an older/empty repository, open the Releases URL directly and publish at least one release.
 
 For Apple Silicon and Intel releases, provide separate architecture-labeled DMGs or a tested universal DMG. The README should not promise Intel support unless an Intel/universal build has been tested.
 

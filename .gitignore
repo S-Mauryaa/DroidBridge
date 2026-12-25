@@ -13,6 +13,7 @@ dist/
 *.dmg
 *.zip
 *.pkg
+!downloads/*.dmg
 
 # macOS metadata
 .DS_Store
