@@ -1,159 +1,416 @@
 <p align="center">
-  <img src="docs/assets/app-icon.png" width="128" height="128" alt="DroidBridge Icon" />
+  <img src="docs/assets/app-icon.png" width="128" height="128" alt="DroidBridge icon" />
 </p>
 
 <h1 align="center">DroidBridge</h1>
 
 <p align="center">
-  <strong>Fast, native macOS file transfers between your Mac and Android phone over USB — with zero file size limits.</strong>
+  <strong>A native macOS file manager for fast, local transfers between a Mac and Android phone over USB.</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B-0071E3?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-5.10%2B-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5.10+" />
-  <img src="https://img.shields.io/badge/File%20Size-No%20Limit-29BD73?style=flat-square" alt="No File Size Limit" />
-  <img src="https://img.shields.io/badge/Protocol-USB%20%2F%20ADB-555555?style=flat-square&logo=android&logoColor=white" alt="USB / ADB" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
 </p>
 
----
+## What DroidBridge does
 
-## Screenshots
+DroidBridge is a native SwiftUI Mac application for browsing and transferring files between macOS and Android using Android Debug Bridge (ADB).
 
-### Dual-Pane File Browser (Dark Mode)
-![DroidBridge Dual-Pane Dark Mode](docs/assets/dual-pane-dark.png)
+- Browse Mac and Android files in side-by-side panes.
+- Transfer files and folders in either direction.
+- Transfer large files without an application-level file-size limit.
+- Drag and drop files between Finder, the Mac pane, and the Android pane.
+- Download Android files to a specific Mac folder.
+- Preview supported Mac and Android files.
+- Track active transfers, speed, estimated time, and errors in a live queue.
+- Keep transfers local; DroidBridge does not require an account or cloud service.
 
-### Dual-Pane File Browser (Light Mode)
-![DroidBridge Dual-Pane Light Mode](docs/assets/dual-pane-light.png)
+## Download and install on macOS
 
-### Guided USB Connection Screen
-![DroidBridge Connect Screen](docs/assets/onboarding-dark.png)
+### Recommended: download a release
 
----
+1. Open the repository's **Releases** page:
+   - <https://github.com/YOUR-GITHUB-USERNAME/DroidBridge/releases>
+2. Open the latest release.
+3. Under **Assets**, download the DMG for your Mac.
+4. Open the downloaded `.dmg`.
+5. Drag **DroidBridge.app** into the **Applications** folder shown in the DMG.
+6. Open **Applications** in Finder, then double-click **DroidBridge**.
 
-## Why DroidBridge?
+`YOUR-GITHUB-USERNAME` is a placeholder. Replace it with the GitHub account or organization that owns the repository. If it has not been replaced in this README, use the repository page and click **Releases** from the sidebar.
 
-Transferring large videos, photo libraries, or backups between macOS and Android with MTP apps is often slow, flaky, or stalls on large files. **DroidBridge** is a native SwiftUI Mac app built directly on top of **ADB (Android Debug Bridge)** so you get:
+If no Releases page or Assets appear yet, the maintainer still needs to publish the DMG. A GitHub repository's **Code → Download ZIP** option downloads source code, not a prebuilt macOS application.
 
-- **No file size limit** — Uses 64-bit sizes end-to-end (`LIS2`/`STA2` with automatic v1 fallback). Transfer 10 GB, 40 GB, or 100+ GB files effortlessly.
-- **Full USB transfer speeds** — Uses Google's native `adb` transfer engine (`delayed_ack` + `sendrecv_v2`) so throughput is limited only by your USB cable and phone storage (200–500+ MB/s on USB 3.x).
-- **True Mac-native dual-pane UI** — Browse your Mac and Android phone side-by-side in List or Grid view, in both Light and Dark mode.
-- **Effortless Drag & Drop** — Drag Mac → Android, Android → Mac, drop onto specific subfolders, or drag files directly from Finder.
-- **Finder-style Mouse Drag Multi-Select** — Drag a selection box across empty space to select multiple files and folders at once.
-- **Download To… Picker** — Select files on Android and choose the exact folder on your Mac where you want to save them (`⌘D`).
-- **Quick Preview (`⌘Y`)** — Native Quick Look for Mac files and a built-in preview sheet for Android images, PDFs, videos, audio, and code/text files (up to 250 MB).
-- **100% Local & Private** — No cloud, no accounts, no analytics, no telemetry. Only talks to your phone over USB via local `127.0.0.1:5037`.
+### Architecture and macOS compatibility
 
----
+- macOS **14 Sonoma or newer** is required.
+- The DMG attached to a release should be labeled with its architecture:
+  - **Apple Silicon**: Mac computers with M1, M2, M3, M4, or later chips.
+  - **Intel**: older Mac computers with Intel processors.
+- Universal builds can run on both architectures.
+- Do not download an Apple Silicon build for an Intel Mac or an Intel build for an Apple Silicon Mac unless the release explicitly says the build is universal.
+- Check a Mac's chip in **Apple menu → About This Mac**.
 
-## Download & Install
-
-1. Download **`DroidBridge-1.0.0.dmg`** from the **[Releases](../../releases)** page.
-2. Open the `.dmg` and drag **DroidBridge.app** into your **Applications** folder.
-3. Launch **DroidBridge** from **Applications**, **Launchpad**, or **Spotlight** (`⌘ Space`).
-
-> **First-launch note (Gatekeeper):**  
-> Because this open-source app is not yet notarized with a paid Apple Developer ID certificate, macOS may show a warning the first time you open it on a new Mac:
-> 1. Click **Done** (or **Cancel**).
-> 2. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to *DroidBridge*.
-> 3. Alternatively, run this once in Terminal:
->    ```bash
->    xattr -dr com.apple.quarantine /Applications/DroidBridge.app
->    ```
->
-> *(The bundled `adb` binary keeps Google LLC's original Apple Developer ID signature intact.)*
-
-### Requirements
-- **Mac:** macOS 14.0 (Sonoma) or newer (Apple Silicon / Intel when built from source)
-- **Android:** Any modern Android phone with **USB Debugging** enabled
-
----
-
-## How to Use
-
-### 1. Connect your Android phone (one-time setup)
-1. On your phone, go to **Settings → About phone** and tap **Build number** 7 times to unlock *Developer options*.
-2. Go to **Settings → System → Developer options** and enable **USB debugging**.
-3. Plug your phone into your Mac using a **USB data cable**.
-4. Unlock your phone and tap **Allow** on the *"Allow USB debugging?"* prompt (check *"Always allow from this computer"* so you aren't asked again).
-
-DroidBridge detects your phone automatically and shows its model, Android version, and storage usage bar in the sidebar.
-
-### 2. Transfer files
-- **Drag & Drop:** Drag files or folders between the **Mac** pane and the **Android** pane — or drop files straight from **Finder** onto any Android folder.
-- **Download To…:** Select one or more Android items and click **Download To…** (`⌘D`) to choose exactly where on your Mac to save them.
-- **Send to Phone:** Select Mac items and click **Send to Phone** (`⌘⇧→`), or click **Add Files…** (`⌘O`).
-- **Multi-Select:** Click and drag across empty space (just like Finder) to draw a selection box, or use `⌘`-click, `⇧`-click, or the **Select All** button.
-- **Quick Preview:** Hover any file and click the eye icon, or select a file and press **`⌘Y`** to preview it.
-- **Live Queue:** Expand the bottom **Transfer Drawer** (`⌘J`) to track progress, live speed (`MB/s` / `GB/s`), ETA, average speed, Cancel, Retry, and Reveal in Finder.
-
-### Keyboard Shortcuts
-
-| Shortcut | Action |
-|---|---|
-| `⌘O` | Pick Mac files/folders to send to Android |
-| `⌘Y` | Quick Preview selected file |
-| `⌘D` | Download selected Android items to a chosen folder |
-| `⌘⇧→` | Send selected Mac items to Android |
-| `⌘⇧←` | Pull selected Android items to current Mac folder |
-| `⌘⇧N` | New folder on Mac |
-| `⌘⌥N` | New folder on Android |
-| `⌘J` | Toggle Transfer Queue drawer |
-| `⌘R` | Refresh both panes |
-| `⌘⇧.` | Toggle hidden files (dotfiles) |
-| `⌘⌃S` | Toggle sidebar |
-
----
-
-## Transfer Speed Tips
-
-- **Use a USB 3.x data cable.** Many phone charging cables are USB 2.0 (~30–40 MB/s real-world max). A USB 3.x cable on a USB 3-capable phone (Galaxy S series, Pixel, etc.) can reach **200–500+ MB/s**.
-- **Speed Modes (Settings popover):**
-  - **Smart (Recommended):** Leaves media/archives uncompressed and applies fast LZ4 compression to docs, code, and compressible folders.
-  - **Fastest Uncompressed (`-Z`):** Zero CPU compression overhead — great for huge 4K videos, ISOs, and zips over USB 3.
-  - **Compress Small Files (`-z lz4`):** Helpful for lots of text/logs over slower USB 2 cables.
-- **No 4 GB limit:** Internal Android storage (`ext4`/`f2fs`) and macOS (`APFS`) have no 4 GB limit. The only exception is writing to a removable microSD card formatted as `FAT32`.
-
----
-
-## Build from Source
+The DMG in this repository's `dist/` folder may be an architecture-specific developer build. The architecture is printed in the terminal with:
 
 ```bash
-git clone https://github.com/<YOUR_USERNAME>/DroidBridge.git
 cd DroidBridge
-
-# Optional: install Android Platform Tools so packaging bundles adb automatically
-brew install --cask android-platform-tools
-
-# Run unit & integration tests (includes a local mock ADB server — no phone required)
-swift test
-
-# Build release binary, package DroidBridge.app, and create dist/DroidBridge-1.0.0.dmg
-./Scripts/package_app.sh
+lipo -archs dist/DroidBridge.app/Contents/MacOS/DroidBridge
 ```
 
-The packaged app and DMG will be generated in `dist/`.
+## macOS security warning
 
----
+Developer builds can be ad‑hoc signed or unsigned. An app that is not Apple-notarized can be blocked or show an unidentified-developer warning in macOS Gatekeeper.
+
+A correctly signed and notarized Developer ID release will usually open normally. For an unsigned or ad‑hoc-signed release:
+
+### Method 1: Privacy & Security
+
+1. Try to open DroidBridge.
+2. If macOS says it cannot be opened:
+   - Open **System Settings → Privacy & Security**.
+   - Find DroidBridge in the security section.
+   - Click **Open Anyway**.
+   - Confirm in the dialog.
+3. Open the app again.
+
+### Method 2: right-click Open
+
+1. Open **Applications** in Finder.
+2. Right-click or Control-click **DroidBridge.app**.
+3. Choose **Open**.
+4. Confirm the warning.
+
+The Terminal quarantine command used for some local builds is:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/DroidBridge.app
+```
+
+Use it only if you trust the downloaded app and understand it is bypassing quarantine/Gatekeeper for that app. Publishing it is not a substitute for Apple Developer ID signing and notarization. For detailed macOS Gatekeeper guidance, also see Apple's official documentation.
+
+## Prepare Android
+
+1. On Android, open **Settings**.
+2. Open **About phone** (wording varies by manufacturer).
+3. Find **Build number** and tap it seven times.
+4. Enter the phone's PIN/password if prompted.
+5. Open **Developer options**.
+   - It is usually under **System**, **Additional settings**, or **Developer options** in Settings.
+6. Enable **USB debugging**.
+7. Connect the phone to the Mac using a USB cable that supports data; a charge-only cable will not work.
+8. Unlock the phone.
+9. Accept the **Allow USB debugging?** prompt.
+10. Enable **Always allow from this computer** only if it is your own trusted computer.
+
+Some Android versions or manufacturers use names such as **Wireless debugging** or require enabling **USB debugging (Security settings)**. DroidBridge uses USB and should have the normal **USB debugging** authorization prompt.
+
+## Connect the phone
+
+1. Launch DroidBridge.
+2. Connect the Android phone while the app is open.
+3. Unlock the phone.
+4. Approve the Mac's USB debugging request if it appears.
+5. Wait for DroidBridge to detect the device and load the panes.
+6. If the phone is not listed, use the app's refresh/restart controls or the Troubleshooting section below.
+
+DroidBridge bundles `adb` in a normal packaged release. If using a source build or a package where `adb` was not embedded, DroidBridge searches Homebrew, Android SDK locations, and `PATH`, but it may ask you to install Android Platform Tools:
+
+```bash
+brew install --cask android-platform-tools
+```
+
+## Using DroidBridge
+
+### Window layout
+
+The app uses two main panes:
+
+- **Mac**: the local macOS filesystem.
+- **Android**: the connected phone or tablet through ADB.
+
+The sidebar shows connection/device state and storage information. The bottom transfer drawer shows queued, running, completed, failed, cancelled, and retried transfers.
+
+### Navigate
+
+- Click folders in either pane to open them.
+- Use breadcrumb/back-style controls provided by the app if available.
+- Use **Refresh Both Panes** (`⌘R`) to reload both locations.
+- Use **Show/Hide Hidden Files** (`⌘Shift-.`) to show or hide dotfiles.
+- Use **Toggle Sidebar** (`⌘Control-S`) to show or hide the sidebar.
+
+### Select files
+
+- Click a file or folder.
+- `⌘`-click to toggle individual items.
+- `Shift`-click to select a range.
+- Use **Select All** in the interface if available.
+- Drag across empty pane space, similarly to Finder, to draw a selection box.
+
+### Send from Mac to Android
+
+Choose one:
+
+- Drag one or more Finder items onto the Android pane or a specific Android folder.
+- Drag selected Mac-pane items onto the Android pane.
+- Select Mac files and use **Send Selected to Android** (`⌘Shift-Right Arrow`).
+- Choose **Send Files from Mac…** (`⌘O`) or **Add Files…** to open a macOS picker.
+
+When sending folders, DroidBridge preserves the folder structure supported by the transfer operation.
+
+### Download from Android to Mac
+
+Choose one:
+
+- Drag selected Android items onto the Mac pane or a folder.
+- Select Android items and use **Download Selected To…** (`⌘D`) to choose the exact destination folder.
+- Use **Pull Selected to Mac** (`⌘Shift-Left Arrow`) to transfer to the current Mac-pane folder.
+
+Use **Download To…** when the destination folder is not the Mac pane's current folder.
+
+### Create folders
+
+- **New Folder on Mac**: `⌘Shift-N`
+- **New Folder on Android**: `⌘Option-N`
+
+Android folder creation requires a ready, authorized device.
+
+### Preview files
+
+Press `⌘Y` or use the preview control for a selected item.
+
+DroidBridge can provide native Quick Look for Mac files and an in-app preview for supported Android images, PDFs, videos, audio, code, and text files. Very large files or unsupported formats may not be previewable.
+
+### Monitor and control transfers
+
+Open or close the transfer drawer with `⌘J`. The drawer can show:
+
+- Source and destination.
+- Transfer state.
+- Live and average speed.
+- Estimated remaining time.
+- Retry/cancel controls.
+- Reveal in Finder for completed local destinations.
+
+Use **Cancel All Transfers** if you need to stop the active queue.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘O` | Send Files from Mac / open file picker |
+| `⌘Y` | Preview selected file |
+| `⌘D` | Download selected Android items to a chosen folder |
+| `⌘Shift-→` | Send selected Mac items to Android |
+| `⌘Shift-←` | Pull selected Android items to the current Mac folder |
+| `⌘Shift-N` | New folder on Mac |
+| `⌘Option-N` | New folder on Android |
+| `⌘J` | Toggle transfer queue |
+| `⌘R` | Refresh both panes |
+| `⌘Shift-.` | Toggle hidden files |
+| `⌘Control-S` | Toggle sidebar |
+
+## Transfer settings
+
+If the Settings popover is present in the app, available speed/compression modes may include:
+
+- **Smart (Recommended)**: avoids compression for media/archive-like files and compresses other suitable data.
+- **Fastest Uncompressed (`-Z`)**: minimizes compression CPU work, useful for already-compressed video, archives, and ISO files.
+- **Compress Small Files (`-z lz4`)**: can help with many compressible small files over slower connections.
+
+Actual speed depends on the USB cable, Mac and Android USB controllers, phone storage, and Android storage implementation.
+
+- A certified USB 3 cable and USB 3 port/device support can be much faster than USB 2.
+- Some charging cables only carry power and do not support data.
+- Internal Android storage and macOS APFS/APFS-style storage do not impose DroidBridge's 4 GB application limit.
+- Some removable FAT32 media can still have its own 4 GB file-size limit.
+- A wired USB connection is used; wireless ADB is not the primary DroidBridge workflow.
 
 ## Troubleshooting
 
-- **Phone isn't showing up:** Make sure *USB debugging* is enabled in Developer Options and try a different USB cable (some cables are charge-only). Click **Refresh** or **Restart** in Settings → ADB Daemon.
-- **"Awaiting Authorization" / Unauthorized:** Unlock your phone screen and tap **Allow** on the USB debugging popup.
-- **"Device Offline":** Unplug and reconnect the USB cable, then click **Restart ADB**.
-- **Transfers feel slow (~30–40 MB/s):** Your cable or port is negotiating USB 2.0. Switching to a certified USB 3.x (5/10 Gbps) data cable fixes this immediately.
+### Phone does not appear
 
----
+- Unlock the Android device.
+- Approve the USB debugging prompt.
+- Try a different USB cable known to support data.
+- Try another USB port or USB-C adapter.
+- Reconnect the cable and click Refresh.
+- In Android developer options, revoke or reset USB debugging authorization and then reconnect if previous authorization is stale.
+- On Android, confirm **USB debugging** is enabled.
+- In DroidBridge, use **Restart ADB** or the equivalent Settings control.
+
+### “Awaiting authorization” or “Unauthorized”
+
+- Unlock the phone.
+- Look for the “Allow USB debugging?” prompt.
+- Approve the computer fingerprint.
+- Optionally select **Always allow from this computer** for a trusted Mac.
+- If the prompt is hidden, pull down notifications or disconnect/reconnect USB.
+
+### “Device offline”
+
+- Unplug and reconnect the cable.
+- Unlock the phone.
+- Restart ADB from DroidBridge settings.
+- Revoke the USB authorization in Android Developer options and reconnect.
+
+### No `adb` binary found
+
+Install Android Platform Tools:
+
+```bash
+brew install --cask android-platform-tools
+adb version
+```
+
+Then relaunch DroidBridge. If needed, add the SDK/platform-tools location to `PATH` or set `ANDROID_HOME`.
+
+### macOS cannot open the app
+
+- Confirm the DMG matches the Mac's architecture.
+- Confirm the download finished and is not from an untrusted source.
+- Follow the Gatekeeper section above.
+- For a developer build, right-click **DroidBridge.app** and choose **Open**.
+- For an official signed/notarized release, remove an old copy from Applications before retrying, then open the new DMG.
+
+### Transfers are slow
+
+- Use a USB 3-compatible cable and port.
+- Confirm Android and Mac are negotiating USB 3 rather than USB 2.
+- Avoid low-quality hubs and cable adapters.
+- Try the app's compression/speed mode appropriate to your files.
+- USB throughput can be limited by phone storage, cable, controller, or other system activity.
+
+### macOS asks for folder permissions
+
+Approve the permission in System Settings if macOS requests access for a destination or Files & Folders operation. If access was denied, open **System Settings → Privacy & Security → Files and Folders** and enable DroidBridge for the relevant location.
+
+## Privacy
+
+DroidBridge operates locally and does not require an account. It does not include an application cloud upload or analytics workflow in the project. Packaged releases use the local ADB server (normally `127.0.0.1:5037`) and communicate with the connected Android device over USB.
+
+See [SECURITY.md](SECURITY.md) for the project's privacy and security policy.
+
+## Build from source
+
+### Requirements
+
+- macOS 14 or newer.
+- Swift 5.10 or newer; Xcode Command Line Tools are sufficient for SwiftPM builds.
+- Android Platform Tools/`adb` for real-device transfers and packaging.
+
+Install Platform Tools with Homebrew:
+
+```bash
+brew install --cask android-platform-tools
+```
+
+Clone the repository:
+
+```bash
+git clone https://github.com/YOUR-GITHUB-USERNAME/DroidBridge.git
+cd DroidBridge
+```
+
+Run tests:
+
+```bash
+swift test
+```
+
+Build a release binary:
+
+```bash
+swift build -c release
+```
+
+Create the app bundle and DMG:
+
+```bash
+./Scripts/package_app.sh
+```
+
+The packaging script writes:
+
+- `dist/DroidBridge.app`
+- `dist/DroidBridge-1.0.0.dmg`
+
+The script also:
+
+- builds with SwiftPM;
+- embeds an available `adb` binary;
+- generates the app icon;
+- creates `Contents/Info.plist`;
+- ad‑hoc signs the app and bundle;
+- creates a drag-to-Applications DMG.
+
+The resulting app/DMG are developer builds. `dist/` is ignored by Git and should normally be uploaded to GitHub Releases rather than committed to the source repository.
+
+## Publish source and releases on GitHub
+
+### Push source with Git
+
+Create an empty public repository on GitHub, then from this repository:
+
+```bash
+cd DroidBridge
+git remote add origin https://github.com/YOUR-GITHUB-USERNAME/DroidBridge.git
+git branch -M main
+git push -u origin main
+```
+
+If `origin` already exists:
+
+```bash
+git remote set-url origin https://github.com/YOUR-GITHUB-USERNAME/DroidBridge.git
+git push -u origin main
+```
+
+### Publish the DMG
+
+Build and checksum the DMG:
+
+```bash
+./Scripts/package_app.sh
+shasum -a 256 dist/DroidBridge-1.0.0.dmg
+```
+
+On GitHub:
+
+1. Open **Releases**.
+2. Choose **Draft a new release**.
+3. Create tag `v1.0.0` (or the next version).
+4. Set the title, for example **DroidBridge v1.0.0**.
+5. Upload `dist/DroidBridge-1.0.0.dmg`.
+6. Include the architecture and signing/notarization status.
+7. Include the SHA-256 checksum.
+8. Publish or save the release.
+
+For Apple Silicon and Intel releases, provide separate architecture-labeled DMGs or a tested universal DMG. The README should not promise Intel support unless an Intel/universal build has been tested.
+
+For public distribution without warning workarounds, sign with an Apple Developer ID and notarize/staple the app and DMG using `codesign`, `xcrun notarytool`, and `xcrun stapler`.
+
+## Screenshots
+
+### Dual-pane file browser — dark mode
+
+![DroidBridge dual-pane dark mode](docs/assets/dual-pane-dark.png)
+
+### Dual-pane file browser — light mode
+
+![DroidBridge dual-pane light mode](docs/assets/dual-pane-light.png)
+
+### USB connection/onboarding
+
+![DroidBridge onboarding](docs/assets/onboarding-dark.png)
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Security & Privacy
+## License and third-party software
 
-DroidBridge runs strictly locally and never sends data over the internet. See [SECURITY.md](SECURITY.md) for details.
-
-## License
-
-- **DroidBridge** is released under the [MIT License](LICENSE).
-- Release builds bundle Google's unmodified `adb` binary from Android Platform Tools under the Apache License 2.0 — see [NOTICE](NOTICE) for full attribution.
+- DroidBridge: [MIT License](LICENSE).
+- Packaged releases can bundle Google's unmodified `adb` binary from Android Platform Tools under the Apache License 2.0. See [NOTICE](NOTICE).
