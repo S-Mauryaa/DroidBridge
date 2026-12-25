@@ -320,8 +320,65 @@ struct FilePaneView: View {
         let isFolderDropTarget = pane.hoveredFolderDropID == item.id
         let thumb = item.location == .mac ? thumbnailCache.thumbnail(for: item, pixelSize: 48) : nil
 
-        return HStack(spacing: 10) {
-            FileIconBadge(item: item, size: 24, thumbnail: thumb)
+        return fileRowContent(item: item, isSelected: isSelected, isHovered: isHovered, thumbnail: thumb)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5.5)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        isFolderDropTarget
+                            ? accent.opacity(0.24)
+                            : (isSelected ? accent.opacity(0.18) : (isHovered ? Color.primary.opacity(0.05) : Color.clear))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(isFolderDropTarget ? accent : (isSelected ? accent.opacity(0.35) : Color.clear), lineWidth: 1)
+                    )
+            )
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: ItemFramePreferenceKey.self,
+                        value: [item.id: geo.frame(in: .named(coordSpaceName))]
+                    )
+                }
+            )
+            .contentShape(Rectangle())
+            .onHover { hovering in
+                pane.hoveredRowID = hovering ? item.id : (pane.hoveredRowID == item.id ? nil : pane.hoveredRowID)
+            }
+            .onTapGesture(count: 2) {
+                viewModel.openItem(item)
+            }
+            .onTapGesture(count: 1) {
+                let flags = NSApp.currentEvent?.modifierFlags ?? []
+                pane.handleClick(on: item, modifiers: flags, showHidden: viewModel.showHiddenFiles)
+            }
+            .onDrag {
+                makeItemProvider(for: item)
+            }
+            .onDrop(
+                of: [UTType.fileURL, UTType.plainText],
+                isTargeted: Binding(
+                    get: { pane.hoveredFolderDropID == item.id },
+                    set: { targeted in
+                        if item.isDirectory {
+                            pane.hoveredFolderDropID = targeted ? item.id : (pane.hoveredFolderDropID == item.id ? nil : pane.hoveredFolderDropID)
+                        }
+                    }
+                )
+            ) { providers in
+                guard item.isDirectory else { return false }
+                return handleDrop(providers: providers, destinationDirectory: item.path)
+            }
+            .contextMenu {
+                itemContextMenu(item)
+            }
+    }
+
+    private func fileRowContent(item: FileItem, isSelected: Bool, isHovered: Bool, thumbnail: NSImage?) -> some View {
+        HStack(spacing: 10) {
+            FileIconBadge(item: item, size: 24, thumbnail: thumbnail)
 
             HStack(spacing: 5) {
                 Text(item.name)
@@ -362,59 +419,6 @@ struct FilePaneView: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 132, alignment: .trailing)
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5.5)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(
-                    isFolderDropTarget
-                        ? accent.opacity(0.24)
-                        : (isSelected ? accent.opacity(0.18) : (isHovered ? Color.primary.opacity(0.05) : Color.clear))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(isFolderDropTarget ? accent : (isSelected ? accent.opacity(0.35) : Color.clear), lineWidth: 1)
-                )
-        )
-        .background(
-            GeometryReader { geo in
-                Color.clear.preference(
-                    key: ItemFramePreferenceKey.self,
-                    value: [item.id: geo.frame(in: .named(coordSpaceName))]
-                )
-            }
-        )
-        .contentShape(Rectangle())
-        .onHover { hovering in
-            pane.hoveredRowID = hovering ? item.id : (pane.hoveredRowID == item.id ? nil : pane.hoveredRowID)
-        }
-        .onTapGesture(count: 2) {
-            viewModel.openItem(item)
-        }
-        .onTapGesture(count: 1) {
-            let flags = NSApp.currentEvent?.modifierFlags ?? []
-            pane.handleClick(on: item, modifiers: flags, showHidden: viewModel.showHiddenFiles)
-        }
-        .onDrag {
-            makeItemProvider(for: item)
-        }
-        .onDrop(
-            of: [UTType.fileURL, UTType.plainText],
-            isTargeted: Binding(
-                get: { pane.hoveredFolderDropID == item.id },
-                set: { targeted in
-                    if item.isDirectory {
-                        pane.hoveredFolderDropID = targeted ? item.id : (pane.hoveredFolderDropID == item.id ? nil : pane.hoveredFolderDropID)
-                    }
-                }
-            )
-        ) { providers in
-            guard item.isDirectory else { return false }
-            return handleDrop(providers: providers, destinationDirectory: item.path)
-        }
-        .contextMenu {
-            itemContextMenu(item)
-        }
     }
 
     // MARK: - Grid View
@@ -447,9 +451,65 @@ struct FilePaneView: View {
         let isHovered = pane.hoveredRowID == item.id
         let thumb = item.location == .mac ? thumbnailCache.thumbnail(for: item, pixelSize: 96) : nil
 
-        return VStack(spacing: 6) {
+        return gridTileContent(item: item, isSelected: isSelected, isHovered: isHovered, thumbnail: thumb)
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(
+                        isFolderDropTarget
+                            ? accent.opacity(0.22)
+                            : (isSelected ? accent.opacity(0.16) : (isHovered ? Color.primary.opacity(0.04) : Color.clear))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(isFolderDropTarget ? accent : (isSelected ? accent.opacity(0.55) : Color.clear), lineWidth: 1.5)
+                    )
+            )
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: ItemFramePreferenceKey.self,
+                        value: [item.id: geo.frame(in: .named(coordSpaceName))]
+                    )
+                }
+            )
+            .contentShape(Rectangle())
+            .onHover { hovering in
+                pane.hoveredRowID = hovering ? item.id : (pane.hoveredRowID == item.id ? nil : pane.hoveredRowID)
+            }
+            .onTapGesture(count: 2) {
+                viewModel.openItem(item)
+            }
+            .onTapGesture(count: 1) {
+                let flags = NSApp.currentEvent?.modifierFlags ?? []
+                pane.handleClick(on: item, modifiers: flags, showHidden: viewModel.showHiddenFiles)
+            }
+            .onDrag {
+                makeItemProvider(for: item)
+            }
+            .onDrop(
+                of: [UTType.fileURL, UTType.plainText],
+                isTargeted: Binding(
+                    get: { pane.hoveredFolderDropID == item.id },
+                    set: { targeted in
+                        if item.isDirectory {
+                            pane.hoveredFolderDropID = targeted ? item.id : (pane.hoveredFolderDropID == item.id ? nil : pane.hoveredFolderDropID)
+                        }
+                    }
+                )
+            ) { providers in
+                guard item.isDirectory else { return false }
+                return handleDrop(providers: providers, destinationDirectory: item.path)
+            }
+            .contextMenu {
+                itemContextMenu(item)
+            }
+    }
+
+    private func gridTileContent(item: FileItem, isSelected: Bool, isHovered: Bool, thumbnail: NSImage?) -> some View {
+        VStack(spacing: 6) {
             ZStack(alignment: .topTrailing) {
-                FileIconBadge(item: item, size: 58, thumbnail: thumb)
+                FileIconBadge(item: item, size: 58, thumbnail: thumbnail)
                 if isHovered && !item.isDirectory {
                     Button {
                         viewModel.previewItem(item)
@@ -476,58 +536,6 @@ struct FilePaneView: View {
             Text(item.isDirectory ? "Folder" : DroidFormatters.byteSize(item.size))
                 .font(.system(size: 10).monospacedDigit())
                 .foregroundStyle(.secondary)
-        }
-        .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(
-                    isFolderDropTarget
-                        ? accent.opacity(0.22)
-                        : (isSelected ? accent.opacity(0.16) : (isHovered ? Color.primary.opacity(0.04) : Color.clear))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(isFolderDropTarget ? accent : (isSelected ? accent.opacity(0.55) : Color.clear), lineWidth: 1.5)
-                )
-        )
-        .background(
-            GeometryReader { geo in
-                Color.clear.preference(
-                    key: ItemFramePreferenceKey.self,
-                    value: [item.id: geo.frame(in: .named(coordSpaceName))]
-                )
-            }
-        )
-        .contentShape(Rectangle())
-        .onHover { hovering in
-            pane.hoveredRowID = hovering ? item.id : (pane.hoveredRowID == item.id ? nil : pane.hoveredRowID)
-        }
-        .onTapGesture(count: 2) {
-            viewModel.openItem(item)
-        }
-        .onTapGesture(count: 1) {
-            let flags = NSApp.currentEvent?.modifierFlags ?? []
-            pane.handleClick(on: item, modifiers: flags, showHidden: viewModel.showHiddenFiles)
-        }
-        .onDrag {
-            makeItemProvider(for: item)
-        }
-        .onDrop(
-            of: [UTType.fileURL, UTType.plainText],
-            isTargeted: Binding(
-                get: { pane.hoveredFolderDropID == item.id },
-                set: { targeted in
-                    if item.isDirectory {
-                        pane.hoveredFolderDropID = targeted ? item.id : (pane.hoveredFolderDropID == item.id ? nil : pane.hoveredFolderDropID)
-                    }
-                }
-            )
-        ) { providers in
-            guard item.isDirectory else { return false }
-            return handleDrop(providers: providers, destinationDirectory: item.path)
-        }
-        .contextMenu {
-            itemContextMenu(item)
         }
     }
 
