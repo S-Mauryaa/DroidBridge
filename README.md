@@ -37,6 +37,16 @@ DroidBridge is a native SwiftUI Mac application for browsing and transferring fi
 
 ## Download and install on macOS
 
+> [!IMPORTANT]
+> ## Quick start
+>
+> 1. Download the Apple Silicon DMG above.
+> 2. Open it and drag **DroidBridge.app** to **Applications**.
+> 3. Open it from **Applications**.
+> 4. If macOS blocks it, click **Done/Cancel**, open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway**, confirm, and open DroidBridge again.
+> 5. Enable **USB debugging** on Android and approve the Mac in the phone prompt.
+> 6. Connect the phone by USB and use DroidBridge's Mac/Android panes to transfer files.
+
 ### Direct download
 
 - [Download DroidBridge-1.0.0.dmg](https://raw.githubusercontent.com/S-Mauryaa/DroidBridge/main/downloads/DroidBridge-1.0.0.dmg)
@@ -75,36 +85,64 @@ cd DroidBridge
 lipo -archs dist/DroidBridge.app/Contents/MacOS/DroidBridge
 ```
 
-## macOS security warning
+## macOS security warning: allow DroidBridge on a new Mac
 
-Developer builds can be ad‑hoc signed or unsigned. An app that is not Apple-notarized can be blocked or show an unidentified-developer warning in macOS Gatekeeper.
+> [!IMPORTANT]
+> **FIRST-TIME OPENING IS REQUIRED.** The current DroidBridge DMG uses ad‑hoc signing and has not been notarized by Apple. macOS Gatekeeper may therefore say **“Apple could not verify DroidBridge.app”** or **“DroidBridge.app is damaged and can’t be opened”**. This is not a failed download. It is macOS blocking an app from an unidentified/not notarized developer.
 
-A correctly signed and notarized Developer ID release will usually open normally. For an unsigned or ad‑hoc-signed release:
+> [!WARNING]
+> **Only allow this app if you downloaded it from this repository or otherwise trust the source.** Apple-notarized Developer ID releases will normally open without this step.
 
-### Method 1: Privacy & Security
+### Recommended: allow it from Privacy & Security
 
-1. Try to open DroidBridge.
-2. If macOS says it cannot be opened:
-   - Open **System Settings → Privacy & Security**.
-   - Find DroidBridge in the security section.
-   - Click **Open Anyway**.
-   - Confirm in the dialog.
-3. Open the app again.
+1. Complete the DMG installation:
+   - Open the downloaded `DroidBridge-1.0.0.dmg`.
+   - Drag `DroidBridge.app` into the DMG's **Applications** folder.
+2. Open **Applications** in Finder.
+3. Double-click **DroidBridge.app**.
+4. When macOS says Apple cannot verify the app:
+   - Click **Done** or **Cancel**. Do not choose **Move to Bin**.
+5. Open **System Settings**.
+6. Choose **Privacy & Security**.
+7. Scroll to the **Security** section.
+8. Find the message saying macOS blocked **DroidBridge.app** or “DroidBridge” because it is from an unidentified developer.
+9. Click **Open Anyway**.
+10. If macOS asks for confirmation again, click **Open** or **Open Anyway**.
+11. Authenticate with your Mac password, Touch ID, or administrator approval if prompted.
+12. Open DroidBridge again from Applications.
 
-### Method 2: right-click Open
+> [!TIP]
+> **If the Privacy & Security list has no Open Anyway button:** open **Applications**, right-click or Control-click `DroidBridge.app`, choose **Open**, and confirm the prompt. macOS may then add DroidBridge to Privacy & Security and show **Open Anyway**.
+
+### Alternative: right-click Open
 
 1. Open **Applications** in Finder.
 2. Right-click or Control-click **DroidBridge.app**.
 3. Choose **Open**.
-4. Confirm the warning.
+4. In the warning dialog, choose **Open** or confirm if another dialog appears.
 
-The Terminal quarantine command used for some local builds is:
+### Optional Terminal method for an already trusted developer build
+
+The following removes the quarantine flag downloaded with the app:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/DroidBridge.app
+open /Applications/DroidBridge.app
 ```
 
-Use it only if you trust the downloaded app and understand it is bypassing quarantine/Gatekeeper for that app. Publishing it is not a substitute for Apple Developer ID signing and notarization. For detailed macOS Gatekeeper guidance, also see Apple's official documentation.
+> [!CAUTION]
+> This Terminal method bypasses or removes the downloaded-file quarantine state. It does **not** make the app notarized or add an Apple Developer ID signature. Use it only if you trust the source and cannot or prefer not to use Privacy & Security.
+
+### If the app says it is damaged
+
+1. Confirm the DMG downloaded completely and was not interrupted.
+2. Remove the old copy:
+   - Move `/Applications/DroidBridge.app` to Trash, or use the DMG again to copy a fresh app.
+3. Reopen the DMG and copy a fresh `DroidBridge.app` into Applications.
+4. Try the Privacy & Security/Open Anyway steps again.
+5. If it still fails, re-download the DMG and repeat. Do not continue if the downloaded DMG's checksum differs from the value published for the release.
+
+**Permanent fix for warning-free public distribution:** the maintainer must sign the app with an Apple Developer ID and notarize/staple the app/DMG through Apple's notary service. Ad‑hoc signing is suitable for local development, not ordinary public macOS distribution.
 
 ## Prepare Android
 
