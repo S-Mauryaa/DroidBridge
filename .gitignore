@@ -1,0 +1,31 @@
+# Swift / Xcode build artifacts
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+*.xcuserdata/
+*.xcuserstate
+
+# Packaged app bundles & installer images (upload these via GitHub Releases!)
+dist/
+*.app
+*.dmg
+*.zip
+*.pkg
+
+# macOS metadata
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+Icon?
+
+# Editor & temporary files
+*.swp
+*.tmp
+*.log
+.vscode/
+.idea/
+__pycache__/
+*.pyc

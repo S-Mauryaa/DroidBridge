@@ -1,0 +1,19 @@
+Third-Party Notices
+===================
+
+DroidBridge itself is licensed under the MIT License (see LICENSE).
+
+Android Debug Bridge (adb)
+--------------------------
+Release builds of DroidBridge packaged by `Scripts/package_app.sh` may bundle
+the unmodified `adb` binary from the Android SDK Platform Tools, developed by
+Google LLC and licensed under the Apache License, Version 2.0.
+
+You may obtain a copy of the Apache License 2.0 at:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Source and downloads for Android SDK Platform Tools:
+https://developer.android.com/tools/releases/platform-tools
+
+When packaging release builds, DroidBridge preserves Google LLC's original
+Developer ID code signature on the bundled `adb` binary without modification.
